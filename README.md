@@ -131,6 +131,21 @@ See the example files in the `configs/` directory for a complete schema.
 
 Execute the Jupyter notebooks in the `notebooks/` directory sequentially (01 -> 04) to run the standard workflow. Modify the configuration parameters within each notebook (or point them to different YAML files) to run experiments.
 
+## Running Tests
+
+This project uses `pytest` for running unit and integration tests. The tests are located in the `tests/` directory.
+
+To run the full test suite, make sure you have installed the project dependencies, including the testing tools:
+```bash
+pip install -r requirements.txt
+```
+
+Then, from the root of the repository, simply run:
+```bash
+pytest
+```
+Pytest will automatically discover and run all test files.
+
 ## Reproducibility & Logging
 
 * **Configuration Logs:** For each BERTopic model training run (`03_topic_modeling.ipynb`), the exact configuration parameters used are saved to a YAML file in `results/logs/`.

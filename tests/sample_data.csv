@@ -1,0 +1,11 @@
+id,title,body,score,category
+1,"First Post","This is the body of the first post. It contains a URL: https://example.com","10",A
+2,"Second Post","Here is some text with <p>HTML tags</p> and &amp; entities.","5",B
+3,"Third Post","A post with markdown [link](http://test.com) and some extra spaces.  ","20",A
+4,"Fourth Post","this is lowercase text.","8",B
+5,"Fifth Post","","15",C
+6,"Sixth Post","This post has a title but the body is null.",,"A"
+7,"Duplicate","This is a duplicate post body.","12",B
+8,"Duplicate","This is a duplicate post body.","18",B
+9,"Short","Short.","2",C
+10,"Long Post","This is a very long post designed to be filtered out by length constraints if the configuration specifies it.","25",A

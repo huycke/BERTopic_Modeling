@@ -48,7 +48,11 @@ adjustText # Used in BERTopic_Visualizations.ipynb
 # --- Utilities & I/O ---
 tqdm # For progress bars
 openpyxl # For reading/writing Excel files
+PyYAML # For loading YAML config files
 
 # --- Jupyter Environment (Optional but good for reproducibility if sharing notebooks) ---
 # jupyterlab
 # notebook
+
+# --- Testing ---
+pytest

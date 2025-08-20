@@ -63,6 +63,10 @@ def save_config_log(config_dict: Dict[str, Any], output_path: str, format: str =
         IOError: If the file cannot be written.
         Exception: For other unexpected errors.
     """
+    # First, validate the format argument to give a clear error.
+    if format.lower() not in ['yaml', 'json']:
+        raise ValueError(f"Unsupported format specified: {format}. Use 'yaml' or 'json'.")
+
     try:
         # Ensure the output directory exists
         output_dir = os.path.dirname(output_path)
@@ -75,8 +79,6 @@ def save_config_log(config_dict: Dict[str, Any], output_path: str, format: str =
                 yaml.dump(config_dict, f, default_flow_style=False, sort_keys=False)
             elif format.lower() == 'json':
                 json.dump(config_dict, f, indent=4)
-            else:
-                raise ValueError(f"Unsupported format specified: {format}. Use 'yaml' or 'json'.")
         logging.info(f"Configuration log saved to: {output_path} in {format} format.")
 
     except IOError as e:

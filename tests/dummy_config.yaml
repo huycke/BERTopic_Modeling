@@ -1,0 +1,6 @@
+# This is a dummy config file for testing.
+project_name: BERTopic_Testing
+version: 1.0
+parameters:
+  model: 'all-MiniLM-L6-v2'
+  min_topic_size: 15
