@@ -1,24 +1,23 @@
 # -----------------------------------------------------------------
-# Configuration for Preprocessing REDDIT Data
+# Configuration for Reddit Data Pipeline
 # -----------------------------------------------------------------
+
+# --- Run Identification ---
+run_name: 'reddit_test_run'
 
 # --- Input/Output Paths ---
 paths:
-  raw_data_file: 'data/raw/IFS_test.csv' # <-- Assumed name for your Reddit CSV
-  processed_data_output_file: 'data/processed/IFS_test_processed.csv'
-  dropped_rows_output_file: 'data/processed/IFS_test_dropped.csv'
+  raw_data_file: 'G:/reddit_data/mental_health_csv/ADHD_submissions.csv'
+  processed_data_output_file: 'data/processed/ADHD_submissions_processed.csv'
+  dropped_rows_output_file: 'data/processed/ADHD_submissions_dropped.csv'
+  embeddings_output_path: 'data/embeddings/ADHD_submissions_embeddings.npy'
+  output_dir: 'results'
 
 # --- Data Source Specification (Reddit) ---
 data_source:
-  # For Reddit, we might combine title and the main text body
   text_source_columns: ['title', 'selftext']
-  
-  # The unique ID for a Reddit post is typically 'id'
   unique_id_column: 'id'
-  
-  # Let's assume 'selftext' is required for a meaningful post
   required_columns_for_docs_creation: ['selftext']
-  
   data_type_specific_df_processing: null
 
 # --- Preprocessing Pipeline ---
@@ -32,17 +31,69 @@ preprocessing:
     char_filter_regex: "[^a-zA-Z0-9\\s,.!?':;\\\"-]"
     apply_html_entity_removal: true
     apply_lowercase: true
-
   filters:
     apply_length_filter: true
-    min_doc_length: 20  # May want shorter for Reddit
+    min_doc_length: 20
     max_doc_length: 10000
-
     apply_duplicate_removal: true
     column_for_duplicate_checking: 'docs'
-
-    # Example: Filtering by score is now relevant for Reddit data
-    apply_score_filter: true
+    apply_score_filter: false
     score_column_for_filtering: 'score'
-    min_score_for_filtering: 5 # Only keep posts with a score of 5 or higher
-    max_score_for_filtering: null # No upper limit
+    min_score_for_filtering: 5
+    max_score_for_filtering: null
+
+# --- Embedding Generation ---
+embedding_model:
+  embedding_model_name: 'all-MiniLM-L6-v2'
+  text_column: 'docs'
+  batch_size: 32
+  show_progress_bar: true
+  force_recompute: false
+
+# --- BERTopic Training ---
+bertopic_training:
+  text_column: 'docs'
+  timestamp_column: 'created_utc'
+  bertopic_save_serialization: 'safetensors'
+  umap_params:
+    n_neighbors: 15
+    n_components: 5
+    min_dist: 0.0
+    metric: 'cosine'
+    random_state: 42
+  hdbscan_params:
+    min_cluster_size: 15
+    metric: 'euclidean'
+    cluster_selection_method: 'eom'
+    prediction_data: true
+  vectorizer_params:
+    stop_words: 'english'
+  representation_params:
+    model_name: 'KeyBERTInspired'
+    params: {}
+  bertopic_params:
+    verbose: true
+    language: 'english'
+    calculate_probabilities: true
+    min_topic_size: 10
+    nr_topics: null
+
+# --- Visualization Options ---
+visualization_options:
+  visualizations_to_generate:
+    - 'topics'
+    - 'hierarchy'
+    - 'barchart'
+    - 'heatmap'
+    - 'documents'
+    - 'topics_over_time'
+  save_format_interactive: 'html'
+  save_format_static: 'png'
+  text_column: 'docs'
+  timestamp_column: 'created_utc'
+  vis_topics_params: {}
+  vis_hierarchy_params: {}
+  vis_barchart_params: {}
+  vis_heatmap_params: {}
+  vis_docs_params: {}
+  vis_topics_over_time_params: {}

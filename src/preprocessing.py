@@ -38,33 +38,33 @@ def _clean_text(text: str, config: Dict[str, Any]) -> str:
 
     # 2. Remove markdown-style links `[link text](URL)`, keeping only the link text.
     # This is configurable via the YAML file. Defaults to True if not specified.
-    if config.get('clean_apply_markdown_removal', True):
+    if config.get('apply_markdown_removal', True):
         text = re.sub(r'\[([^\]]+)\]\([^\)]+\)', r'\1', text)
 
     # --- Standard Cleaning Steps from Config ---
     # Each step is controlled by a boolean flag in the config dictionary.
-    if config.get('clean_apply_unescape', False):
+    if config.get('apply_unescape', False):
         text = html.unescape(text)
 
-    if config.get('clean_apply_url_removal', False):
+    if config.get('apply_url_removal', False):
         text = re.sub(r'https?://\S+|www\.\S+', '', text)
 
-    if config.get('clean_apply_html_tag_removal', False):
+    if config.get('apply_html_tag_removal', False):
         text = re.sub(r'<.*?>', '', text)
 
-    if config.get('clean_apply_quote_normalization', False):
+    if config.get('apply_quote_normalization', False):
         # Normalizes multiple consecutive quotes into a single one.
         text = re.sub(r'"+', '"', text)
 
-    if config.get('clean_apply_html_entity_removal', False):
+    if config.get('apply_html_entity_removal', False):
         # Removes leftover HTML entities like &amp;
         text = re.sub(r'&[a-zA-Z0-9#]+;', '', text)
 
-    if config.get('clean_apply_char_filtering', False) and config.get('clean_char_filter_regex'):
+    if config.get('apply_char_filtering', False) and config.get('char_filter_regex'):
         # Removes characters that don't match the provided regex.
-        text = re.sub(config['clean_char_filter_regex'], ' ', text)
+        text = re.sub(config['char_filter_regex'], ' ', text)
 
-    if config.get('clean_apply_lowercase', False):
+    if config.get('apply_lowercase', False):
         text = text.lower()
 
     # Finally, collapse multiple whitespace characters into a single space and strip leading/trailing whitespace.
@@ -146,8 +146,11 @@ def load_and_preprocess_data(
 
     # --- 3. Apply Configurable Text Cleaning ---
     print("Applying configurable text cleaning to 'docs' column...")
-    # Pass the kwargs dictionary, which contains all cleaning parameters, to the helper function.
-    df['docs'] = df['docs'].apply(lambda x: _clean_text(x, kwargs))
+    
+    # Extract cleaning config. Expects 'cleaning' dict in kwargs, or falls back to kwargs itself
+    cleaning_config = kwargs.get('cleaning', kwargs)
+    
+    df['docs'] = df['docs'].apply(lambda x: _clean_text(x, cleaning_config))
     
     # After cleaning, some 'docs' might become empty. Remove these.
     initial_rows = len(df)
@@ -159,11 +162,12 @@ def load_and_preprocess_data(
 
     # --- 4. Apply Configurable Filters ---
     df_filtered = df.copy()
+    filter_config = kwargs.get('filters', kwargs)
     
     # Length-based document filtering
-    if kwargs.get('apply_length_filter'):
-        min_len = kwargs.get('min_doc_length', 0)
-        max_len = kwargs.get('max_doc_length', float('inf'))
+    if filter_config.get('apply_length_filter'):
+        min_len = filter_config.get('min_doc_length', 0)
+        max_len = filter_config.get('max_doc_length', float('inf'))
         original_count = len(df_filtered)
         # Calculate length based on words (split by space).
         df_filtered['doc_len'] = df_filtered['docs'].str.split().str.len()
@@ -173,8 +177,8 @@ def load_and_preprocess_data(
             print(f"Filtered by length (words in 'docs', min: {min_len}, max: {max_len}): Removed {removed} documents. Kept {len(df_filtered)} documents.")
 
     # Duplicate document filtering
-    if kwargs.get('apply_duplicate_removal'):
-        col_to_check = kwargs.get('column_for_duplicate_checking', 'docs')
+    if filter_config.get('apply_duplicate_removal'):
+        col_to_check = filter_config.get('column_for_duplicate_checking', 'docs')
         original_count = len(df_filtered)
         df_filtered.drop_duplicates(subset=[col_to_check], keep='first', inplace=True)
         removed = original_count - len(df_filtered)
@@ -182,10 +186,10 @@ def load_and_preprocess_data(
             print(f"Removed duplicates based on '{col_to_check}': Removed {removed} documents. Kept {len(df_filtered)}.")
 
     # Score-based document filtering (e.g., for Reddit upvotes)
-    if kwargs.get('apply_score_filter'):
-        score_col = kwargs.get('score_column_for_filtering')
-        min_score = kwargs.get('min_score_for_filtering')
-        max_score = kwargs.get('max_score_for_filtering')
+    if filter_config.get('apply_score_filter'):
+        score_col = filter_config.get('score_column_for_filtering')
+        min_score = filter_config.get('min_score_for_filtering')
+        max_score = filter_config.get('max_score_for_filtering')
         if score_col and (min_score is not None or max_score is not None):
             original_count = len(df_filtered)
             query_parts = []

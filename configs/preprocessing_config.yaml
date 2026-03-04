@@ -6,11 +6,11 @@
 # Relative paths from the project root directory
 paths:
   # Input file
-  raw_data_file: 'data/raw/reddit_allFoS_2015_to_2025_bulk_results.csv'
-  
+  raw_data_file: 'G:/reddit_data/mental_health_csv/ADHD_submissions.csv'
+
   # Output files
-  processed_data_output_file: 'data/processed/s2_processed_docs.csv'
-  dropped_rows_output_file: 'data/processed/s2_dropped_missing_abstract.csv'
+  processed_data_output_file: 'data/processed/ADHD_submissions_processed.csv'
+  dropped_rows_output_file: 'data/processed/ADHD_submissions_dropped.csv'
 
 # --- Data Source Specification ---
 data_source:
